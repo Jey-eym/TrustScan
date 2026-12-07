@@ -7,7 +7,7 @@ from qrshield.payment_model import model_summary
 from ui import components as ui, state, styles
 from pathlib import Path
 
-styles.setup("Model performance", "📊")
+styles.setup("Model performance")
 state.init()
 scanner, model_error = state.get_scanner()
 ui.sidebar(scanner, model_error)
@@ -26,7 +26,7 @@ else:
     k[3].metric("AUC", f"{float(m['auc']):.4f}")
     st.caption(f"Held-out test set: {R.DATASET['test']:,} synthetic QR codes (half benign, half malicious), threshold {m['threshold']}.")
 
-t1, t2, t3, t4 = st.tabs(["📈 Results", "⚠️ Reality check", "🖼️ Figures", "🧪 Live test"])
+t1, t2, t3, t4 = st.tabs([" Results", " Reality check", " Figures", " Live test"])
 
 with t1:
     st.markdown(f"**Data:** {R.DATASET['rows']:,} rows ({R.DATASET['original']:,} original + {R.DATASET['augmented']:,} augmented), split {R.DATASET['train']:,} train / {R.DATASET['test']:,} test with no benign/tampered pair shared across the split.")

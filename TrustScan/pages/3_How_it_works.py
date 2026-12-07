@@ -10,7 +10,7 @@ ui.sidebar(scanner, model_error)
 ui.hero("How QR Shield decides", "Two analysers, one verdict. Nothing you scan is ever opened.", eyebrow="How it works", chips=("Rules", "AI model", "No links opened"))
 st.write("")
 c1, c2 = st.columns(2, gap="large")
-c1.markdown("""### 🔗 Links and other codes: rule checks
+c1.markdown("""###  Links and other codes: rule checks
 Websites, Wi-Fi, calls, texts, email and crypto codes are scored with fixed rules.
 - No HTTPS, raw IP addresses, `@` tricks
 - Look-alike (punycode) domains
@@ -20,7 +20,7 @@ Websites, Wi-Fi, calls, texts, email and crypto codes are scored with fixed rule
 - Direct downloads of `.apk` or `.exe` files
 
 **Score:** 0–19 Valid · 20–49 Suspicious · 50+ Scam""")
-c2.markdown("""### 💳 Payment codes: AI model
+c2.markdown("""###  Payment codes: AI model
 Payment QR codes (they start with `000201`) go to our Random Forest model, which reads 16 features of the payload: lengths, digit patterns, a URL, the text “DEAD”, and the provider name.
 - Result is a probability, shown as the risk score
 - 50%+ is flagged malicious, 20–50% suspicious
