@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>QR Shield – QR Code Scanner &amp; Scam Checker</title>
+<meta name="description" content="Scan a QR code and see whether it looks valid or like a scam before you open it.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* QR Shield: bento layout stylesheet
+   1. Tokens  2. Base  3. Header  4. Bento grid  5. Tiles  6. Scanner  7. Report  8. History  9. Footer */
+
+/* 1. Tokens */
+:root{--bg:#eef2f5;--surface:#fff;--ink:#0e1b2c;--muted:#5a6b7d;--line:#dbe3ea;--brand:#0f766e;--brand-ink:#fff;
+--ok:#15803d;--ok-bg:#e1f3e7;--warn:#a15c07;--warn-bg:#fcefd6;--bad:#b91c1c;--bad-bg:#fbe3e3;--info-bg:#e6edf3;
+--radius:22px;--gap:14px;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#08111b;--surface:#101e2d;--ink:#e8eff6;--muted:#93a4b6;--line:#22344a;--brand:#2dd4bf;--brand-ink:#04211e;--ok:#4ade80;--ok-bg:#12301f;--warn:#fbbf24;--warn-bg:#33270c;--bad:#f87171;--bad-bg:#3a1517;--info-bg:#182a3c;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#08111b;--surface:#101e2d;--ink:#e8eff6;--muted:#93a4b6;--line:#22344a;--brand:#2dd4bf;--brand-ink:#04211e;--ok:#4ade80;--ok-bg:#12301f;--warn:#fbbf24;--warn-bg:#33270c;--bad:#f87171;--bad-bg:#3a1517;--info-bg:#182a3c;color-scheme:dark}
+
+/* 2. Base */
+html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 "IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
+.mono{font-family:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace}
+button{font:inherit;cursor:pointer}
+h2{margin:0 0 12px;font-size:1.05rem;letter-spacing:-.01em}
+:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+.eyebrow{font-size:.74rem;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+
+/* 3. Header */
+.topbar{max-width:1180px;margin:auto;padding:18px 20px 6px;display:flex;align-items:center;gap:16px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:1.15rem;letter-spacing:-.01em}
+.logo svg{width:30px;height:30px}
+.topbar nav{margin-left:auto;display:flex;gap:18px;align-items:center;font-size:.92rem}
+.topbar a{color:var(--muted);text-decoration:none}.topbar a:hover{color:var(--ink)}
+.icon-btn{background:var(--surface);border:1px solid var(--line);color:var(--ink);border-radius:99px;padding:6px 14px}
+@media(max-width:560px){.topbar nav a{display:none}}
+
+/* 4. Bento grid */
+.bento{max-width:1180px;margin:auto;padding:12px 20px 36px;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:var(--gap)}
+.t-scan{grid-column:span 4;grid-row:span 3}
+.t-hero{grid-column:span 8}
+.t-stat{grid-column:span 2}
+.t-report{grid-column:span 8}
+.t-history,.t-how{grid-column:span 6}
+.t-tip{grid-column:span 4}
+@media(max-width:980px){.t-scan{grid-column:span 12;grid-row:auto}.t-hero,.t-report,.t-history,.t-how{grid-column:span 12}.t-stat{grid-column:span 6}.t-tip{grid-column:span 12}}
+
+/* 5. Tiles */
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px;min-width:0}
+.t-hero{background:linear-gradient(135deg,var(--brand),#0b4f63);color:var(--brand-ink);border:0;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:center;min-height:210px}
+.t-hero::after{content:"";position:absolute;right:-40px;top:-40px;width:220px;height:220px;border-radius:30px;transform:rotate(14deg);opacity:.18;background:repeating-conic-gradient(currentColor 0 25%,transparent 0 50%) 0 0/28px 28px}
+.t-hero h1{margin:0 0 10px;font-size:clamp(1.7rem,3.6vw,2.5rem);line-height:1.12;letter-spacing:-.025em;max-width:18ch;position:relative}
+.t-hero p{margin:0;max-width:52ch;opacity:.92;position:relative}
+.badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;position:relative}
+.badges span{font-size:.78rem;font-weight:600;padding:4px 12px;border-radius:99px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28)}
+.t-stat{display:flex;flex-direction:column;justify-content:space-between;padding:16px 18px;min-height:112px}
+.t-stat strong{font-size:2.3rem;line-height:1;letter-spacing:-.03em}
+.t-stat span{font-size:.82rem;font-weight:600;color:var(--muted)}
+.t-stat.ok{background:var(--ok-bg);border-color:transparent}.t-stat.ok strong{color:var(--ok)}
+.t-stat.warn{background:var(--warn-bg);border-color:transparent}.t-stat.warn strong{color:var(--warn)}
+.t-stat.bad{background:var(--bad-bg);border-color:transparent}.t-stat.bad strong{color:var(--bad)}
+.t-how ol{margin:0;padding-left:20px;display:grid;gap:8px;color:var(--muted);font-size:.93rem}
+.t-how ol b{color:var(--ink)}
+.t-tip h3{margin:0 0 6px;font-size:1rem}.t-tip p{margin:0;font-size:.9rem;color:var(--muted)}
+.t-tip .num{display:inline-block;font-size:.78rem;font-weight:700;margin-bottom:10px;padding:2px 10px;border-radius:99px;background:var(--surface)}
+.t-tip.a{background:var(--ok-bg);border-color:transparent}.t-tip.b{background:var(--warn-bg);border-color:transparent}.t-tip.c{background:var(--info-bg);border-color:transparent}
+
+/* 6. Scanner (always dark tile) */
+.t-scan{--brand:#2dd4bf;--brand-ink:#04211e;--line:#2a3d52;--muted:#9fb1c3;background:#0b1a2b;border-color:#0b1a2b;color:#e8eff6;display:flex;flex-direction:column}
+.viewport{position:relative;aspect-ratio:1/1;background:#050b13;border-radius:16px;overflow:hidden;display:grid;place-items:center}
+.viewport video,.viewport canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.viewport canvas{display:none}
+.idle{position:relative;text-align:center;color:#9fb1c3;padding:20px;font-size:.93rem}
+.idle svg{width:54px;height:54px;margin-bottom:8px;stroke:#9fb1c3}
+.frame{position:absolute;inset:14%;pointer-events:none;display:none}
+.frame i{position:absolute;width:26px;height:26px;border:3px solid #2dd4bf}
+.frame i:nth-child(1){top:0;left:0;border-right:0;border-bottom:0}.frame i:nth-child(2){top:0;right:0;border-left:0;border-bottom:0}
+.frame i:nth-child(3){bottom:0;left:0;border-right:0;border-top:0}.frame i:nth-child(4){bottom:0;right:0;border-left:0;border-top:0}
+.scanning .frame{display:block}
+.scanline{position:absolute;left:14%;right:14%;height:2px;background:#2dd4bf;box-shadow:0 0 12px #2dd4bf;top:14%;display:none;animation:sweep 2.2s ease-in-out infinite alternate}
+.scanning .scanline{display:block}
+@keyframes sweep{to{top:86%}}
+@media(prefers-reduced-motion:reduce){.scanline{animation:none;top:50%}html{scroll-behavior:auto}}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.btn{border:1px solid var(--line);background:rgba(255,255,255,.06);color:inherit;padding:10px 16px;border-radius:12px;font-weight:600}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
+.btn:hover{filter:brightness(1.12)}
+.status{margin-top:12px;font-size:.88rem;color:var(--muted);min-height:1.4em}
+.manual{margin-top:auto;padding-top:18px}
+.manual label{display:block;font-weight:600;font-size:.9rem;margin-bottom:6px}
+.manual .row{display:flex;gap:8px}
+input[type=text]{flex:1;min-width:0;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.06);color:inherit;font:inherit}
+input::placeholder{color:#7b8da0}
+
+/* 7. Report */
+.empty{text-align:center;padding:36px 16px;color:var(--muted)}
+.empty svg{width:48px;height:48px;stroke:var(--muted);margin-bottom:8px}
+.verdict{display:flex;gap:16px;align-items:center;border-radius:16px;padding:18px;margin-bottom:16px}
+.verdict.ok{background:var(--ok-bg);color:var(--ok)}.verdict.warn{background:var(--warn-bg);color:var(--warn)}.verdict.bad{background:var(--bad-bg);color:var(--bad)}
+.verdict svg{width:44px;height:44px;flex:none}
+.verdict h3{margin:0;font-size:1.4rem;line-height:1.2}
+.verdict p{margin:2px 0 0;font-size:.92rem;color:var(--ink)}
+.meter{height:10px;border-radius:99px;background:var(--info-bg);overflow:hidden}
+.meter b{display:block;height:100%;border-radius:99px;width:0;transition:width .5s}
+.meter-label{display:flex;justify-content:space-between;font-size:.85rem;color:var(--muted);margin:14px 0 6px}
+.content-box{margin:16px 0;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);word-break:break-all;font-size:.88rem}
+dl{display:grid;grid-template-columns:110px 1fr;gap:6px 12px;margin:0 0 16px;font-size:.9rem}
+dt{color:var(--muted)}dd{margin:0;word-break:break-all}
+.checks{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px}
+.checks li{display:flex;gap:10px;padding:10px 12px;border-radius:12px;background:var(--info-bg);font-size:.92rem}
+.checks small{display:block;color:var(--muted)}
+.dot{flex:none;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:.75rem;font-weight:700;color:var(--bg);margin-top:2px}
+.dot.pass{background:var(--ok)}.dot.fail{background:var(--bad)}.dot.warn{background:var(--warn)}
+.note{margin-top:16px;font-size:.82rem;color:var(--muted)}
+.t-report .btn{background:var(--surface);border-color:var(--line)}
+.t-report .btn.primary{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
+
+/* 8. History */
+.history{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.history li{display:flex;gap:10px;align-items:center;padding:9px 12px;border:1px solid var(--line);border-radius:12px;font-size:.85rem;cursor:pointer}
+.history li:hover{background:var(--info-bg)}
+.history .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.tag{flex:none;font-size:.72rem;font-weight:700;padding:2px 8px;border-radius:99px}
+.tag.ok{background:var(--ok-bg);color:var(--ok)}.tag.warn{background:var(--warn-bg);color:var(--warn)}.tag.bad{background:var(--bad-bg);color:var(--bad)}
+
+/* 9. Footer */
+.site-footer{max-width:1180px;margin:auto;padding:8px 20px 28px;display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;color:var(--muted);font-size:.85rem}
+
+/* 10. Extra controls */
+.tile-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+.tile-head h2{margin:0}
+.btn.small{padding:5px 14px;font-size:.82rem}
+.t-history .btn{background:var(--surface);border-color:var(--line)}
+.viewport.drag{outline:3px dashed #2dd4bf;outline-offset:-8px}
+
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="logo">
+    <svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M16 2l11 4v9c0 7-5 12-11 15C10 27 5 22 5 15V6z" fill="var(--brand)"/><path d="M11 12h4v4h-4zM17 12h4v4h-4zM11 18h4v3h-4zM18 18h3v3h-3z" fill="var(--brand-ink)"/></svg>
+    QR Shield
+  </div>
+  <nav aria-label="Main">
+    <a href="#report">Report</a><a href="#how">How it works</a><a href="#tips">Safety tips</a>
+    <button class="icon-btn" id="theme" aria-label="Toggle light or dark theme">Theme</button>
+  </nav>
+</header>
+
+<main class="bento">
+
+  <!-- Scanner tile -->
+  <section class="tile t-scan" id="scanner" aria-labelledby="sc">
+    <div class="eyebrow">Scanner</div>
+    <h2 id="sc">Scan a QR code</h2>
+    <div class="viewport" id="vp">
+      <video id="video" playsinline muted></video>
+      <canvas id="canvas"></canvas>
+      <div class="idle" id="idle">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><rect x="8" y="8" width="3" height="3"/><rect x="13" y="8" width="3" height="3"/><rect x="8" y="13" width="3" height="3"/></svg><br>
+        Camera is off. Start the scanner, upload an image, or drop or paste one here.
+      </div>
+      <div class="frame"><i></i><i></i><i></i><i></i></div><div class="scanline"></div>
+    </div>
+    <div class="actions">
+      <button class="btn primary" id="start">Start camera</button>
+      <button class="btn" id="stop" hidden>Stop camera</button>
+      <button class="btn" id="switchCam" hidden>Flip camera</button>
+      <button class="btn" id="torch" hidden>Torch</button>
+      <button class="btn" id="upload">Upload image</button>
+      <input type="file" id="file" accept="image/*" hidden>
+    </div>
+    <div class="status" id="status" role="status" aria-live="polite">Ready to scan.</div>
+    <div class="manual">
+      <label for="manual">Or paste a link or QR text</label>
+      <div class="row"><input type="text" id="manual" placeholder="https://example.com/pay"><button class="btn" id="check">Check</button></div>
+    </div>
+  </section>
+
+  <!-- Hero tile -->
+  <section class="tile t-hero">
+    <div class="eyebrow" style="color:inherit;opacity:.8">QR safety checker</div>
+    <h1>Check a QR code before you trust it.</h1>
+    <p>QR Shield reads the code and tells you if it looks valid or like a scam, without ever opening the link.</p>
+    <div class="badges"><span>Runs in your browser</span><span>Nothing uploaded</span><span>Free to use</span></div>
+  </section>
+
+  <!-- Stat tiles -->
+  <section class="tile t-stat"><span>Scanned</span><strong id="statTotal">0</strong></section>
+  <section class="tile t-stat ok"><span>Valid</span><strong id="statOk">0</strong></section>
+  <section class="tile t-stat warn"><span>Suspicious</span><strong id="statWarn">0</strong></section>
+  <section class="tile t-stat bad"><span>Scam</span><strong id="statBad">0</strong></section>
+
+  <!-- Report tile -->
+  <section class="tile t-report" id="report-tile" aria-labelledby="rp">
+    <div class="eyebrow">Result</div>
+    <h2 id="rp">Scan report</h2>
+    <div id="report">
+      <div class="empty">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>
+        <p>No scan yet. Your safety report will appear here.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- History tile -->
+  <section class="tile t-history" aria-labelledby="hs">
+    <div class="eyebrow">History</div>
+    <div class="tile-head"><h2 id="hs">Recent scans</h2><button class="btn small" id="clearHist">Clear</button></div>
+    <ul class="history" id="history"><li style="cursor:default;color:var(--muted)">Nothing scanned yet.</li></ul>
+  </section>
+
+  <!-- How it works tile -->
+  <section class="tile t-how" id="how">
+    <div class="eyebrow">Process</div>
+    <h2>How it works</h2>
+    <ol>
+      <li><b>Scan.</b> Use the camera or upload a photo of the code.</li>
+      <li><b>Analyse.</b> The link is checked for HTTPS, look-alike domains, shorteners, brand impersonation and more.</li>
+      <li><b>Decide.</b> You get a verdict, a risk score and the reasons behind it.</li>
+    </ol>
+  </section>
+
+  <!-- Tip tiles -->
+  <section class="tile t-tip a" id="tips"><span class="num">01</span><h3>Look before you pay</h3><p>Scam codes are often stuck over real ones on posters, parking meters and menus. Check for stickers placed on top.</p></section>
+  <section class="tile t-tip b"><span class="num">02</span><h3>Never share codes or PINs</h3><p>A genuine QR code never needs your OTP, card PIN or wallet recovery phrase.</p></section>
+  <section class="tile t-tip c"><span class="num">03</span><h3>Type the address yourself</h3><p>If a code claims to be from your bank or courier, open their official app or site directly.</p></section>
+
+</main>
+
+<footer class="site-footer">
+  <span>QR Shield. Scanning happens in your browser; nothing is uploaded.</span>
+  <span>Results are an automated estimate, not a guarantee of safety.</span>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jsQR/1.4.0/jsQR.min.js"></script>
+<script>window.jsQR||document.write('<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"><\/script>')</script>
+<script>
+/* QR Shield: app logic (camera scan, image decode, scam analysis, report rendering) */
+(function(){
+  var $=function(id){return document.getElementById(id)};
+  var video=$('video'),canvas=$('canvas'),ctx=canvas.getContext('2d',{willReadFrequently:true});
+  var stream=null,raf=null,history=[];
+
+  // theme
+  $('theme').onclick=function(){var r=document.documentElement,dark=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches;r.dataset.theme=dark?'light':'dark';try{localStorage.setItem('qrshield-theme',r.dataset.theme)}catch(e){}};
+
+  function setStatus(t){$('status').textContent=t}
+  function needLib(){if(typeof jsQR==='undefined'){setStatus('The QR reader library did not load. Check your internet connection, then refresh the page.');return true}return false}
+  window.addEventListener('error',function(e){setStatus('Something went wrong: '+(e.message||'unknown error'))});
+  function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+
+  // camera
+  var facing='environment',torchOn=false;
+  $('start').onclick=function(){
+    if(needLib())return;
+    if(!window.isSecureContext){setStatus('The camera needs HTTPS or localhost. Upload an image instead, or run the site from a local server.');return}
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){setStatus('Camera is not available here. Upload an image instead.');return}
+    navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:facing}}}).then(function(s){
+      stream=s;video.srcObject=s;video.style.display='block';video.play();
+      $('idle').style.display='none';$('vp').classList.add('scanning');
+      $('start').hidden=true;$('stop').hidden=false;$('switchCam').hidden=false;setupTorch();setStatus('Scanning… hold the code inside the frame.');
+      raf=requestAnimationFrame(tick);
+    }).catch(function(e){
+      setStatus(e&&e.name==='NotAllowedError'?'Camera permission was blocked. Allow camera access or upload an image.':'Could not start the camera. Upload an image instead.');
+    });
+  };
+  function stopCam(){
+    if(raf)cancelAnimationFrame(raf);raf=null;
+    if(stream){stream.getTracks().forEach(function(t){t.stop()});stream=null}
+    video.srcObject=null;$('idle').style.display='';$('vp').classList.remove('scanning');
+    canvas.style.display='none';video.style.display='';
+    $('start').hidden=false;$('stop').hidden=true;$('switchCam').hidden=true;$('torch').hidden=true;torchOn=false;$('torch').textContent='Torch';
+  }
+  $('stop').onclick=function(){stopCam();setStatus('Camera stopped.')};
+  function tick(){
+    if(video.readyState===video.HAVE_ENOUGH_DATA){
+      canvas.width=video.videoWidth;canvas.height=video.videoHeight;
+      ctx.drawImage(video,0,0);
+      var img=ctx.getImageData(0,0,canvas.width,canvas.height);
+      var code=jsQR(img.data,img.width,img.height,{inversionAttempts:'dontInvert'});
+      if(code&&code.data){stopCam();handle(code.data);return}
+    }
+    raf=requestAnimationFrame(tick);
+  }
+
+  $('switchCam').onclick=function(){facing=facing==='environment'?'user':'environment';stopCam();$('start').onclick()};
+  function setupTorch(){var t=stream&&stream.getVideoTracks()[0],c=t&&t.getCapabilities?t.getCapabilities():{};$('torch').hidden=!c.torch}
+  $('torch').onclick=function(){var t=stream&&stream.getVideoTracks()[0];if(!t)return;torchOn=!torchOn;
+    t.applyConstraints({advanced:[{torch:torchOn}]}).catch(function(){setStatus('Torch is not supported on this camera.')});
+    $('torch').textContent=torchOn?'Torch off':'Torch'};
+
+  // upload
+  $('upload').onclick=function(){$('file').click()};
+  $('file').onchange=function(e){decodeFile(e.target.files[0]);e.target.value=''};
+  function decodeFile(f){
+    if(!f||needLib())return;
+    var im=new Image(),url=URL.createObjectURL(f);
+    im.onload=function(){
+      var max=1400,sc=Math.min(1,max/Math.max(im.width,im.height));
+      canvas.width=Math.round(im.width*sc);canvas.height=Math.round(im.height*sc);
+      ctx.drawImage(im,0,0,canvas.width,canvas.height);
+      var d=ctx.getImageData(0,0,canvas.width,canvas.height);
+      var code=jsQR(d.data,d.width,d.height,{inversionAttempts:'attemptBoth'});
+      URL.revokeObjectURL(url);
+      if(code&&code.data)handle(code.data);else setStatus('No QR code found in that image. Try a sharper, closer photo.');
+    };
+    im.onerror=function(){setStatus('That file could not be read as an image.')};
+    im.src=url;
+  }
+  // drag & drop and paste an image
+  var vp=$('vp');
+  ['dragenter','dragover'].forEach(function(ev){vp.addEventListener(ev,function(e){e.preventDefault();vp.classList.add('drag')})});
+  ['dragleave','drop'].forEach(function(ev){vp.addEventListener(ev,function(){vp.classList.remove('drag')})});
+  vp.addEventListener('drop',function(e){e.preventDefault();decodeFile(e.dataTransfer.files[0])});
+  document.addEventListener('paste',function(e){var it=(e.clipboardData||{}).items||[];
+    for(var i=0;i<it.length;i++){if(it[i].type.indexOf('image')===0){e.preventDefault();decodeFile(it[i].getAsFile());return}}});
+
+
+  // manual
+  $('check').onclick=function(){var v=$('manual').value.trim();if(v)handle(v);else setStatus('Enter a link or text to check.')};
+  $('manual').onkeydown=function(e){if(e.key==='Enter')$('check').click()};
+
+  // analysis
+  var SHORT=['bit.ly','tinyurl.com','t.co','goo.gl','ow.ly','is.gd','cutt.ly','rb.gy','shorturl.at','tiny.cc','buff.ly','rebrand.ly'];
+  var BADTLD=['zip','mov','xyz','top','click','tk','ml','ga','cf','gq','icu','cyou','buzz','rest','country','loan','work','support'];
+  var KEYWORDS=['login','signin','verify','verification','secure','account','update','wallet','claim','prize','winner','reward','gift','free','bonus','suspend','unlock','confirm','otp','password','refund','airdrop','recovery','seed'];
+  var BRANDS={paypal:['paypal.com'],gcash:['gcash.com'],maya:['maya.ph','paymaya.com'],bdo:['bdo.com.ph'],bpi:['bpi.com.ph'],metrobank:['metrobank.com.ph'],unionbank:['unionbank.com'],amazon:['amazon.com'],apple:['apple.com'],microsoft:['microsoft.com'],google:['google.com'],facebook:['facebook.com'],instagram:['instagram.com'],netflix:['netflix.com'],lazada:['lazada.com','lazada.com.ph'],shopee:['shopee.ph','shopee.com'],lbc:['lbcexpress.com'],dhl:['dhl.com'],fedex:['fedex.com'],binance:['binance.com'],metamask:['metamask.io'],coinbase:['coinbase.com']};
+  function regDomain(h){var p=h.split('.');if(p.length<=2)return h;var l2=['com','co','org','net','gov','edu'].indexOf(p[p.length-2])>-1&&p[p.length-1].length===2;return p.slice(l2?-3:-2).join('.')}
+
+  function analyze(raw){
+    var checks=[],score=0,info=null,type='Text';
+    function add(st,t,d,pts){checks.push({st:st,t:t,d:d});score+=pts||0}
+    var text=raw.trim(),u=null;
+    var m=text.match(/^([a-z][a-z0-9+.-]*):/i),scheme=m?m[1].toLowerCase():'';
+    if(/^https?:$/.test(scheme+':')){try{u=new URL(text);type='Website link'}catch(e){}}
+    else if(!scheme&&/^[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(text)){try{u=new URL('http://'+text);type='Website link (no protocol)';add('warn','No protocol given','The link has no https:// prefix, so the connection type is unknown.',8)}catch(e){}}
+    if(u){
+      var host=u.hostname.toLowerCase(),full=text.toLowerCase();
+      info={Type:type,Host:host,Path:(u.pathname+u.search)||'/',Protocol:u.protocol.replace(':','')};
+      if(u.protocol==='https:')add('pass','Encrypted connection','The link uses HTTPS.',0);
+      else if(u.protocol==='http:'&&type==='Website link')add('fail','Not encrypted','The link uses plain HTTP, so data can be intercepted.',20);
+      if(/^\d{1,3}(\.\d{1,3}){3}$/.test(host)||/^\[.*\]$/.test(host))add('fail','Raw IP address','Legitimate services rarely use a bare IP address as a link.',35);
+      if(u.username||u.password||/@/.test(text.split('?')[0].replace(/^https?:\/\//i,'').split('/')[0]))add('fail','Hidden login credentials in link','An @ in the address can disguise the real destination.',35);
+      if(host.indexOf('xn--')>-1||/[^\x00-\x7f]/.test(text))add('fail','Look-alike characters','The domain uses international characters often used to imitate real brands.',30);
+      var sh=SHORT.indexOf(regDomain(host))>-1;
+      if(sh)add('warn','Shortened link','The real destination is hidden behind a link shortener.',25);
+      var tld=host.split('.').pop();
+      if(BADTLD.indexOf(tld)>-1)add('warn','Risky domain ending','.'+tld+' domains are heavily used for throwaway scam sites.',18);
+      var subs=host.split('.').length-2;
+      if(subs>=3)add('warn','Many subdomains','The address stacks '+subs+' subdomains, a common way to hide the real domain.',15);
+      var hy=(host.match(/-/g)||[]).length;
+      if(hy>=3)add('warn','Many hyphens in domain','Domains with several hyphens are common in imitation sites.',12);
+      var kw=KEYWORDS.filter(function(k){return full.indexOf(k)>-1});
+      if(kw.length)add('warn','Pressure or account keywords','Found: '+kw.slice(0,5).join(', ')+'. Scams often use these to rush you.',Math.min(24,8*kw.length));
+      var rd=regDomain(host),impersonated=null;
+      Object.keys(BRANDS).forEach(function(b){
+        if(host.indexOf(b)>-1&&BRANDS[b].indexOf(rd)===-1&&!impersonated)impersonated=b;
+      });
+      if(impersonated)add('fail','Possible brand impersonation','The address mentions “'+impersonated+'” but does not belong to its official domain.',45);
+      if(/\.(apk|exe|msi|scr|bat|dmg|jar)(\?|$)/i.test(u.pathname))add('fail','Direct file download','The link downloads a program file, which can install malware.',40);
+      if(text.length>200)add('warn','Unusually long link','Very long links can hide the true destination.',8);
+      if(!checks.some(function(c){return c.st!=='pass'}))add('pass','No red flags found','None of the common scam patterns were detected.',0);
+      else if(!checks.some(function(c){return c.st==='fail'}))add('pass','No critical red flags','Nothing severe was detected, but review the warnings above.',0);
+    } else if(scheme==='wifi'){type='Wi-Fi network';info={Type:type};add('warn','Joins a Wi-Fi network','Only connect to networks you recognise.',12)}
+    else if(scheme==='tel'||scheme==='sms'||scheme==='smsto'){type=scheme==='tel'?'Phone call':'Text message';info={Type:type,Target:text.replace(/^[a-z]+:/i,'').split('?')[0]};add('warn','Starts a call or message','Scam codes can trigger premium-rate calls or texts.',22)}
+    else if(scheme==='mailto'){type='Email';info={Type:type,To:text.slice(7).split('?')[0]};add('warn','Opens an email draft','Check the recipient before sending anything.',10)}
+    else if(/^(bitcoin|ethereum|litecoin|monero|solana):/i.test(text)){type='Crypto payment';info={Type:type};add('fail','Cryptocurrency payment request','Crypto payments cannot be reversed. Verify the recipient first.',45)}
+    else if(/^(BEGIN:VCARD|MECARD:)/i.test(text)){type='Contact card';info={Type:type};add('pass','Contact card','Review details before saving.',0)}
+    else if(scheme&&scheme!=='http'&&scheme!=='https'){type='Custom app link';info={Type:type,Scheme:scheme+':'};add('warn','Opens another app','Unknown app links can trigger unwanted actions.',25)}
+    else{info={Type:type,Length:text.length+' characters'};add('pass','Plain text','This code holds text only and cannot open anything by itself.',0);
+      if(/(otp|password|pin|seed|recovery)/i.test(text))add('warn','Sensitive words','The text mentions credentials. Never share those.',15)}
+    score=Math.min(100,score);
+    var v=score>=50?'bad':score>=20?'warn':'ok';
+    return {raw:text,info:info,checks:checks,score:score,v:v};
+  }
+
+  var V={ok:{h:'Valid and looks safe',p:'No scam indicators were found in this QR code.',tag:'Valid',c:'var(--ok)',ic:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>'},
+         warn:{h:'Suspicious: proceed with care',p:'Some warning signs were detected. Verify the source first.',tag:'Suspicious',c:'var(--warn)',ic:'<path d="M12 3L2 20h20z"/><path d="M12 10v5M12 18v.01"/>'},
+         bad:{h:'Likely scam: do not open',p:'Multiple serious red flags were found. Do not enter details or pay.',tag:'Scam',c:'var(--bad)',ic:'<circle cx="12" cy="12" r="9"/><path d="M8 8l8 8M16 8l-8 8"/>'}};
+
+  function reportText(r){
+    return ['QR Shield report','Verdict: '+V[r.v].tag+' ('+r.score+'/100)','Content: '+r.raw,'']
+      .concat(r.checks.map(function(c){return '['+c.st.toUpperCase()+'] '+c.t+': '+c.d}))
+      .concat(['','Scanned: '+new Date().toLocaleString(),'Automated estimate, not a guarantee of safety.']).join('\n')}
+  function feedback(){
+    try{if(navigator.vibrate)navigator.vibrate(120)}catch(e){}
+    try{var A=window.AudioContext||window.webkitAudioContext,a=new A(),o=a.createOscillator(),g=a.createGain();
+      o.frequency.value=880;g.gain.value=.08;o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+.12)}catch(e){}}
+
+  function render(r){
+    var d=V[r.v],i='';
+    Object.keys(r.info||{}).forEach(function(k){i+='<dt>'+esc(k)+'</dt><dd>'+esc(r.info[k])+'</dd>'});
+    var c=r.checks.map(function(x){return '<li><span class="dot '+x.st+'">'+(x.st==='pass'?'✓':x.st==='fail'?'×':'!')+'</span><div>'+esc(x.t)+'<small>'+esc(x.d)+'</small></div></li>'}).join('');
+    $('report').innerHTML=
+      '<div class="verdict '+r.v+'" role="alert"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+d.ic+'</svg><div><h3>'+d.h+'</h3><p>'+d.p+'</p></div></div>'+
+      '<div class="meter-label"><span>Risk score</span><strong class="mono" style="color:'+d.c+'">'+r.score+' / 100</strong></div><div class="meter"><b id="mb" style="background:'+d.c+'"></b></div>'+
+      '<div class="content-box mono">'+esc(r.raw)+'</div>'+
+      '<dl>'+i+'</dl><h2>What we checked</h2><ul class="checks">'+c+'</ul>'+
+      '<div class="actions"><button class="btn" id="copy">Copy content</button><button class="btn" id="dl">Download report</button><button class="btn" id="share">Share</button>'+(r.v!=='bad'&&/^https?:/i.test(r.raw)?'<button class="btn primary" id="open">'+(r.v==='ok'?'Open link':'Open anyway')+'</button>':'')+'</div>'+
+      '<p class="note">This is an automated heuristic check. It cannot confirm a site is safe, so stay alert for requests for money or personal details.</p>';
+    requestAnimationFrame(function(){var b=$('mb');if(b)b.style.width=Math.max(3,r.score)+'%'});
+    $('copy').onclick=function(){var t=r.raw;
+      (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){setStatus('Copied to clipboard.')},function(){setStatus('Copy is blocked here. Select the text above to copy it.')})};
+    $('dl').onclick=function(){var b=new Blob([reportText(r)],{type:'text/plain'}),a=document.createElement('a');
+      a.href=URL.createObjectURL(b);a.download='qr-shield-report.txt';document.body.appendChild(a);a.click();a.remove();
+      setTimeout(function(){URL.revokeObjectURL(a.href)},500);setStatus('Report downloaded.')};
+    $('share').onclick=function(){var t=reportText(r);
+      if(navigator.share)navigator.share({title:'QR Shield report',text:t}).catch(function(){});
+      else if(navigator.clipboard)navigator.clipboard.writeText(t).then(function(){setStatus('Report copied to clipboard.')},function(){setStatus('Sharing is not available here.')});
+      else setStatus('Sharing is not available here.')};
+    if($('open'))$('open').onclick=function(){
+      if(r.v==='warn'&&!confirm('This link has warning signs. Open it anyway?'))return;
+      window.open(r.raw,'_blank','noopener,noreferrer')};
+  }
+
+  function renderHistory(){
+    if(!history.length)return;
+    $('history').innerHTML=history.map(function(h,ix){return '<li tabindex="0" data-i="'+ix+'"><span class="tag '+h.v+'">'+V[h.v].tag+'</span><span class="t mono">'+esc(h.raw)+'</span></li>'}).join('');
+    Array.prototype.forEach.call($('history').children,function(li){
+      var go=function(){var h=history[+li.dataset.i];render(h)};
+      li.onclick=go;li.onkeydown=function(e){if(e.key==='Enter')go()};
+    });
+  }
+
+  // session stats tiles
+  var counts={total:0,ok:0,warn:0,bad:0};
+  function showCounts(){$('statTotal').textContent=counts.total;$('statOk').textContent=counts.ok;
+    $('statWarn').textContent=counts.warn;$('statBad').textContent=counts.bad}
+  function bump(v){counts.total++;counts[v]++;showCounts()}
+
+  function handle(data){
+    feedback();var r=analyze(data);render(r);bump(r.v);
+    history=history.filter(function(h){return h.raw!==r.raw});history.unshift(r);history=history.slice(0,8);
+    renderHistory();save();
+    setStatus('QR code read. See the report.');
+    $('report').scrollIntoView({behavior:'smooth',block:'nearest'});
+  }
+
+  // clear history and counters
+  $('clearHist').onclick=function(){history=[];counts={total:0,ok:0,warn:0,bad:0};showCounts();
+    $('history').innerHTML='<li style="cursor:default;color:var(--muted)">Nothing scanned yet.</li>';save();setStatus('History cleared.')};
+
+  // persistence (history, counters, theme)
+  var KEY='qrshield-v1';
+  function save(){try{localStorage.setItem(KEY,JSON.stringify({raws:history.map(function(h){return h.raw}),counts:counts}))}catch(e){}}
+  (function init(){try{
+    var t=localStorage.getItem('qrshield-theme');if(t)document.documentElement.dataset.theme=t;
+    var s=JSON.parse(localStorage.getItem(KEY)||'null');
+    if(s&&s.raws){history=s.raws.map(analyze);counts=s.counts;showCounts();renderHistory()}
+  }catch(e){}})();
+})();
+
+</script>
+</body>
+</html>

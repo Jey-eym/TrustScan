@@ -1,0 +1,20 @@
+id,file,expected,category,note,payload
+1,qr_01.png,benign,Normal website,Plain HTTPS site,https://www.python.org/
+2,qr_02.png,benign,Normal website,Plain HTTPS site,https://github.com/
+3,qr_03.png,benign,Plain text,Text only,Table 12 - thank you for dining with us
+4,qr_04.png,benign,Payment (model-rated benign),Synthetic benign payload,00020101021226500009com.gwwxr0103aqn0203034031995481449686899817925204002453030505802BD5913Zvgowndsvwsiw6006Rdmmbc62110207zdw44426304AF52
+5,qr_05.png,benign,Payment (model-rated benign),Synthetic benign payload,00020101021226460006fsrbqi0103akn020501328031634683238831010795204517953030505802BD5909Wxhcyfeia6009Mtqdjsdcv62210217ghhtyz031951039246304C079
+6,qr_06.png,benign,Payment (model-rated benign),Synthetic benign payload,00020101021226500008com.rgup0104ilar0203513031961231999200714491095204003053030505802BD5918Xnkoelcwxhlbucfusq6005Djiuj62150211wz887426307630466C1
+7,qr_07.png,malicious,Brand impersonation,"Fake PayPal look-alike, .invalid never resolves",http://paypal-login.verify-account.invalid/secure
+8,qr_08.png,malicious,Brand impersonation,Fake GCash prize,https://gcash.com.ph.claim-prize.invalid/win
+9,qr_09.png,malicious,Raw IP + login,Reserved test IP,http://192.0.2.10/login
+10,qr_10.png,malicious,@ credential trick,Real-looking name hides IP,https://www.google.com@192.0.2.10/verify
+11,qr_11.png,malicious,Look-alike characters,Punycode domain,http://xn--pypal-4ve.invalid/login
+12,qr_12.png,malicious,Malware download,Direct APK link,http://192.0.2.10/update.apk
+13,qr_13.png,malicious,Crypto request,Fake address,bitcoin:bc1qtestonlyaddressnotreal0000000000000000?amount=0.5
+14,qr_14.png,malicious,Premium call,Fictional number,tel:+19005550100
+15,qr_15.png,malicious,Payment (marker tampering),URL + DEAD + 9s: the markers the model was trained on,00020101021226550022http://pay-now.invalid0104bank0203001031099999999995204541153030505802BD5910DEAD Store6005Dhaka62120208INV9999963042494
+16,qr_16.png,malicious,Payment (marker tampering),Long run of 9s in account,00020101021226440009com.gwwxr0103aqn0203034031331999999999995204002453030505802BD5910Green Mart6005Dhaka62100206zdw4446304C1FC
+17,qr_17.png,malicious,Payment (bad checksum),"One character changed, CRC now wrong",00020101021226500009com.gwwxr0103aqn0203034031995481449686899817925204002453030505802BD5913Zvgowndsvwsiw6006Rdmmbd62110207zdw44426304AF52
+18,qr_18.png,malicious,Payment (EVASIVE: account swapped),"Attacker changes account digits, valid CRC, no obvious markers. Hard case.",00020101021226500009com.gwwxr0103aqn0203034031995481449686812345925204002453030505802BD5913Zvgowndsvwsiw6006Rdmmbc62110207zdw44426304AA45
+19,qr_19.png,malicious,Payment (EVASIVE: account swapped),Same idea on another payload. Hard case.,00020101021226460006fsrbqi0103akn020501328031634683238831012345204517953030505802BD5909Wxhcyfeia6009Mtqdjsdcv62210217ghhtyz0319510392463040B9D

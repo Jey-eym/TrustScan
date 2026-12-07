@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>QR Shield – QR Code Scanner &amp; Scam Checker</title>
+<meta name="description" content="Scan a QR code and see whether it looks valid or like a scam before you open it.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="logo">
+    <svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M16 2l11 4v9c0 7-5 12-11 15C10 27 5 22 5 15V6z" fill="var(--brand)"/><path d="M11 12h4v4h-4zM17 12h4v4h-4zM11 18h4v3h-4zM18 18h3v3h-3z" fill="var(--brand-ink)"/></svg>
+    QR Shield
+  </div>
+  <nav aria-label="Main">
+    <a href="#report">Report</a><a href="#how">How it works</a><a href="#tips">Safety tips</a>
+    <button class="icon-btn" id="theme" aria-label="Toggle light or dark theme">Theme</button>
+  </nav>
+</header>
+
+<main class="bento">
+
+  <!-- Scanner tile -->
+  <section class="tile t-scan" id="scanner" aria-labelledby="sc">
+    <div class="eyebrow">Scanner</div>
+    <h2 id="sc">Scan a QR code</h2>
+    <div class="viewport" id="vp">
+      <video id="video" playsinline muted></video>
+      <canvas id="canvas"></canvas>
+      <div class="idle" id="idle">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><rect x="8" y="8" width="3" height="3"/><rect x="13" y="8" width="3" height="3"/><rect x="8" y="13" width="3" height="3"/></svg><br>
+        Camera is off. Start the scanner, upload an image, or drop or paste one here.
+      </div>
+      <div class="frame"><i></i><i></i><i></i><i></i></div><div class="scanline"></div>
+    </div>
+    <div class="actions">
+      <button class="btn primary" id="start">Start camera</button>
+      <button class="btn" id="stop" hidden>Stop camera</button>
+      <button class="btn" id="switchCam" hidden>Flip camera</button>
+      <button class="btn" id="torch" hidden>Torch</button>
+      <button class="btn" id="upload">Upload image</button>
+      <input type="file" id="file" accept="image/*" hidden>
+    </div>
+    <div class="status" id="status" role="status" aria-live="polite">Ready to scan.</div>
+    <div class="manual">
+      <label for="manual">Or paste a link or QR text</label>
+      <div class="row"><input type="text" id="manual" placeholder="https://example.com/pay"><button class="btn" id="check">Check</button></div>
+    </div>
+  </section>
+
+  <!-- Hero tile -->
+  <section class="tile t-hero">
+    <div class="eyebrow" style="color:inherit;opacity:.8">QR safety checker</div>
+    <h1>Check a QR code before you trust it.</h1>
+    <p>QR Shield reads the code and tells you if it looks valid or like a scam, without ever opening the link.</p>
+    <div class="badges"><span>Runs in your browser</span><span>Nothing uploaded</span><span>Free to use</span></div>
+  </section>
+
+  <!-- Stat tiles -->
+  <section class="tile t-stat"><span>Scanned</span><strong id="statTotal">0</strong></section>
+  <section class="tile t-stat ok"><span>Valid</span><strong id="statOk">0</strong></section>
+  <section class="tile t-stat warn"><span>Suspicious</span><strong id="statWarn">0</strong></section>
+  <section class="tile t-stat bad"><span>Scam</span><strong id="statBad">0</strong></section>
+
+  <!-- Report tile -->
+  <section class="tile t-report" id="report-tile" aria-labelledby="rp">
+    <div class="eyebrow">Result</div>
+    <h2 id="rp">Scan report</h2>
+    <div id="report">
+      <div class="empty">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>
+        <p>No scan yet. Your safety report will appear here.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- History tile -->
+  <section class="tile t-history" aria-labelledby="hs">
+    <div class="eyebrow">History</div>
+    <div class="tile-head"><h2 id="hs">Recent scans</h2><button class="btn small" id="clearHist">Clear</button></div>
+    <ul class="history" id="history"><li style="cursor:default;color:var(--muted)">Nothing scanned yet.</li></ul>
+  </section>
+
+  <!-- How it works tile -->
+  <section class="tile t-how" id="how">
+    <div class="eyebrow">Process</div>
+    <h2>How it works</h2>
+    <ol>
+      <li><b>Scan.</b> Use the camera or upload a photo of the code.</li>
+      <li><b>Analyse.</b> The link is checked for HTTPS, look-alike domains, shorteners, brand impersonation and more.</li>
+      <li><b>Decide.</b> You get a verdict, a risk score and the reasons behind it.</li>
+    </ol>
+  </section>
+
+  <!-- Tip tiles -->
+  <section class="tile t-tip a" id="tips"><span class="num">01</span><h3>Look before you pay</h3><p>Scam codes are often stuck over real ones on posters, parking meters and menus. Check for stickers placed on top.</p></section>
+  <section class="tile t-tip b"><span class="num">02</span><h3>Never share codes or PINs</h3><p>A genuine QR code never needs your OTP, card PIN or wallet recovery phrase.</p></section>
+  <section class="tile t-tip c"><span class="num">03</span><h3>Type the address yourself</h3><p>If a code claims to be from your bank or courier, open their official app or site directly.</p></section>
+
+</main>
+
+<footer class="site-footer">
+  <span>QR Shield. Scanning happens in your browser; nothing is uploaded.</span>
+  <span>Results are an automated estimate, not a guarantee of safety.</span>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jsQR/1.4.0/jsQR.min.js"></script>
+<script>window.jsQR||document.write('<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"><\/script>')</script>
+<script src="script.js"></script>
+</body>
+</html>
