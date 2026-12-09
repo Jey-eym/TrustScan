@@ -3,7 +3,7 @@ import streamlit as st
 
 from ui import components as ui, state, styles
 
-styles.setup("How it works", "❓")
+styles.setup("How it works")
 state.init()
 scanner, model_error = state.get_scanner()
 ui.sidebar(scanner, model_error)
