@@ -1,4 +1,4 @@
-# QR Shield
+# TrustScan
 
 Check a QR code before you trust it. Rule-based checks for links and other codes, plus the team's Random Forest model for payment QR codes.
 
