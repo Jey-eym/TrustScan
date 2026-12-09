@@ -20,7 +20,7 @@ ui.sidebar(scanner, model_error)
 if scanner is None:
     st.error("**The AI model is not loaded**, so payment QR codes (like the ones from the dataset) cannot be judged and will show as Suspicious. "
              "Fix: save `requirements.txt`, run `python -m pip install -r requirements.txt`, then restart the app. "
-             f"Details: `{model_error}`", icon="🚫")
+             f"Details: `{model_error}`")
 ui.hero("Check a QR code before you trust it.", "TrustScan reads the code and tells you if it looks valid or like a scam, without ever opening the link.")
 ui.steps()
 ui.stats(ss.counts)
@@ -31,7 +31,7 @@ left, right = st.columns(2, gap="medium")
 with left:
     styles.panel_mark()
     styles.panel_title("1 · Scan a code")
-    t_cam, t_up, t_txt = st.tabs(["📷 Camera", "🖼️ Upload", "🔗 Paste"])
+    t_cam, t_up, t_txt = st.tabs([" Camera", " Upload", " Paste"])
     for tab, kind in ((t_cam, "cam"), (t_up, "up")):
         with tab:
             if kind == "cam":
