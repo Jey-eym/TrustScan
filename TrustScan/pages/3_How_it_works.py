@@ -1,4 +1,4 @@
-"""Plain-language explanation of what QR Shield checks."""
+"""Plain-language explanation of what TrustScan checks."""
 import streamlit as st
 
 from ui import components as ui, state, styles
@@ -7,7 +7,7 @@ styles.setup("How it works", "❓")
 state.init()
 scanner, model_error = state.get_scanner()
 ui.sidebar(scanner, model_error)
-ui.hero("How QR Shield decides", "Two analysers, one verdict. Nothing you scan is ever opened.", eyebrow="How it works", chips=("Rules", "AI model", "No links opened"))
+ui.hero("How TrustScan decides", "Two analysers, one verdict. Nothing you scan is ever opened.", eyebrow="How it works", chips=("Rules", "AI model", "No links opened"))
 st.write("")
 c1, c2 = st.columns(2, gap="medium")
 with c1:

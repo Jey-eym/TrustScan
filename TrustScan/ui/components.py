@@ -53,7 +53,7 @@ def report(r) -> None:
         st.code(r.raw, language=None, wrap_lines=True)
         st.markdown("<dl class='kv'>" + "".join(f"<dt>{escape(k)}</dt><dd>{escape(v)}</dd>" for k, v in r.info.items()) + "</dl>", unsafe_allow_html=True)
     b1, b2 = st.columns(2)
-    b1.download_button("⬇ Download report", r.as_text(), "qr-shield-report.txt", width="stretch")
+    b1.download_button("⬇ Download report", r.as_text(), "trustscan-report.txt", width="stretch")
     if r.verdict != "bad" and r.raw.lower().startswith(("http://", "https://")):
         b2.link_button("Open link" if r.verdict == "ok" else "Open anyway", r.raw, width="stretch")
     st.markdown('<div class="note">Automated estimate, not a guarantee. Stay alert for requests for money or personal details.</div>', unsafe_allow_html=True)
@@ -69,8 +69,15 @@ def tips() -> None:
 
 def sidebar(scanner, error) -> None:
     with st.sidebar:
-        st.markdown("##  TrustScan")
+        st.markdown("## 🛡️ TrustScan")
         st.caption("Check a QR code before you trust it.")
+        if scanner is None:
+            st.warning("AI model not loaded. Rule-based checks only.", icon="⚠️")
+            with st.expander("Details"):
+                st.code(error or "unknown error")
+        else:
+            m = model_summary(scanner)
+            st.success(f"AI model v{m['version']} active", icon="🤖")
         st.divider()
         st.markdown("**Recent scans**")
         hist = st.session_state.get("history", [])

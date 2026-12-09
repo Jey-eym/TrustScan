@@ -1,4 +1,4 @@
-"""QR Shield: Scanner page.  Run with:  streamlit run app.py"""
+"""TrustScan: Scanner page.  Run with:  streamlit run app.py"""
 import hashlib
 
 import streamlit as st
@@ -21,7 +21,7 @@ if scanner is None:
     st.error("**The AI model is not loaded**, so payment QR codes (like the ones from the dataset) cannot be judged and will show as Suspicious. "
              "Fix: save `requirements.txt`, run `python -m pip install -r requirements.txt`, then restart the app. "
              f"Details: `{model_error}`", icon="🚫")
-ui.hero("Check a QR code before you trust it.", "QR Shield reads the code and tells you if it looks valid or like a scam, without ever opening the link.")
+ui.hero("Check a QR code before you trust it.", "TrustScan reads the code and tells you if it looks valid or like a scam, without ever opening the link.")
 ui.steps()
 ui.stats(ss.counts)
 st.write("")
@@ -72,4 +72,4 @@ with right:
 
 st.write("")
 ui.tips()
-st.caption("QR Shield · Results are an automated estimate, not a guarantee of safety.")
+st.caption("TrustScan · Results are an automated estimate, not a guarantee of safety.")

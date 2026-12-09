@@ -123,7 +123,7 @@ button[data-baseweb="tab"][aria-selected="true"]{color:var(--cyan)}
 
 def setup(title: str, icon: str = "🛡️") -> None:
     """Must be the first Streamlit call on every page."""
-    st.set_page_config(page_title=f"{title} · QR Shield", page_icon=icon, layout="wide", initial_sidebar_state="expanded")
+    st.set_page_config(page_title=f"{title} · TrustScan", page_icon=icon, layout="wide", initial_sidebar_state="expanded")
     st.markdown(CSS, unsafe_allow_html=True)
 
 

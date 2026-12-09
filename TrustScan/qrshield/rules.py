@@ -51,7 +51,7 @@ class Result:
     source: str = "Rule-based checks"
 
     def as_text(self) -> str:
-        lines = ["QR Shield report", f"Verdict: {LABELS[self.verdict]} ({self.score}/100)",
+        lines = ["TrustScan report", f"Verdict: {LABELS[self.verdict]} ({self.score}/100)",
                  f"Content: {self.raw}", f"Analysed by: {self.source}", ""]
         lines += [f"[{c.status.upper()}] {c.title}: {c.detail}" for c in self.checks]
         lines += ["", "Automated estimate, not a guarantee of safety."]
