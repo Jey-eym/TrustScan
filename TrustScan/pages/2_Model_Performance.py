@@ -7,7 +7,7 @@ from qrshield.payment_model import model_summary
 from ui import components as ui, state, styles
 from pathlib import Path
 
-styles.setup("Model performance")
+styles.setup("Model performance", "📊")
 state.init()
 scanner, model_error = state.get_scanner()
 ui.sidebar(scanner, model_error)
@@ -26,19 +26,21 @@ else:
     k[3].metric("AUC", f"{float(m['auc']):.4f}")
     st.caption(f"Held-out test set: {R.DATASET['test']:,} synthetic QR codes (half benign, half malicious), threshold {m['threshold']}.")
 
-t1, t2, t3, t4 = st.tabs([" Results", " Reality check", " Figures", " Live test"])
+t1, t2, t3, t4 = st.tabs(["📈 Results", "⚠️ Reality check", "🖼️ Figures", "🧪 Live test"])
 
 with t1:
     st.markdown(f"**Data:** {R.DATASET['rows']:,} rows ({R.DATASET['original']:,} original + {R.DATASET['augmented']:,} augmented), split {R.DATASET['train']:,} train / {R.DATASET['test']:,} test with no benign/tampered pair shared across the split.")
     st.markdown("**Three model configurations (test set)**")
     ui.table(R.CONFIGS, {"Precision": "{:.2%}", "Recall": "{:.2%}", "F1": "{:.2%}", "False alarms": "{:,}", "Missed attacks": "{:,}"})
     st.caption("C was chosen by cross-validation, not by test score. B misses 659 attacks because it is too restricted.")
-    c1, c2 = st.columns(2)
-    c1.markdown("**Share of each attack type caught**")
+    c1, c2 = st.columns(2, gap="medium")
     with c1:
+        styles.panel_mark()
+        styles.panel_title("Share of each attack type caught")
         ui.bars(R.RECALL_BY_ATTACK)
-    c2.markdown("**Accuracy by payment provider**")
     with c2:
+        styles.panel_mark()
+        styles.panel_title("Accuracy by payment provider")
         ui.bars(dict(R.BY_PROVIDER))
 
 with t2:

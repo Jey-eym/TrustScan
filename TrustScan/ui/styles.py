@@ -6,9 +6,7 @@ CSS = """
 @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap');
 :root{--bg:#06080b;--panel:#0b0f14;--panel2:#10151b;--line:#1b232d;--txt:#e8eef5;--mut:#8b98a8;
 --blue:#2f9bff;--cyan:#22d3ee;--pink:#ff7aa2;--purple:#b06ad4;--green:#4ade80;--amber:#fbbf24;--red:#ff6b8b}
-html,body,.stApp,[class*="st-"]:not([data-testid="stIconMaterial"]):not([class*="material"]){font-family:'Montserrat',system-ui,-apple-system,'Segoe UI',sans-serif}
-/* keep Streamlit's icon font, otherwise icons show as words such as "upload" */
-[data-testid="stIconMaterial"],[class*="material-symbols"]{font-family:'Material Symbols Rounded','Material Symbols Outlined'!important}
+html,body,.stApp,[class*="st-"]{font-family:'Montserrat',system-ui,-apple-system,'Segoe UI',sans-serif}
 .stApp{background:radial-gradient(1200px 500px at 20% -10%,#0c1a24 0%,var(--bg) 60%);color:var(--txt)}
 .block-container{padding-top:1.4rem;max-width:1240px}
 #MainMenu,footer,header[data-testid="stHeader"]{visibility:hidden}
@@ -81,45 +79,51 @@ button[data-baseweb="tab"][aria-selected="true"]{color:var(--cyan)}
 [data-testid="stExpander"]{background:var(--panel);border:1px solid var(--line);border-radius:10px}
 [data-testid="stAlert"]{background:var(--panel);border:1px solid var(--line);border-radius:10px}
 [data-testid="stImage"] img{border:1px solid var(--line);border-radius:10px}
-/* camera preview: remove the selfie-style flip so it matches the captured photo */
-[data-testid="stCameraInput"] video{transform:none!important}
-/* hide the "Press Enter to submit form" hint that overlaps long pasted links */
-[data-testid="InputInstructions"]{display:none!important}
 
-/* ===== Layout polish: spacing, alignment, equal-height cards (layout only, no colour or content changes) ===== */
-.block-container{padding-top:1.5rem;padding-bottom:3rem}
-.tile{padding:28px 32px}
-.hero h1{margin:8px 0 10px}
-.hero p{line-height:1.6}
-.chip{margin:18px 8px 0 0;line-height:1.5}
-.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0 8px}
-.step{display:flex;align-items:center;min-width:0;padding:14px 16px;line-height:1.35}
-.step b{flex:none;margin-right:12px}
-.stat{padding:16px 20px 18px;height:100%;box-sizing:border-box}
-.stat span{padding-bottom:8px;margin-bottom:10px}
-.tip{padding:20px 22px;height:100%;box-sizing:border-box;line-height:1.6}
-.tip h4{margin:0 0 10px}
-/* equal-height rows: stat tiles, tip cards and the two main panels line up */
-[data-testid="stHorizontalBlock"]:has(.stat),[data-testid="stHorizontalBlock"]:has(.tip),[data-testid="stHorizontalBlock"]:has(.panel-mark){align-items:stretch!important}
-[data-testid="stColumn"]:has(.stat) [data-testid="stVerticalBlock"],[data-testid="stColumn"]:has(.stat) [data-testid="stElementContainer"],[data-testid="stColumn"]:has(.stat) [data-testid="stMarkdown"],[data-testid="stColumn"]:has(.stat) [data-testid="stMarkdownContainer"],
-[data-testid="stColumn"]:has(.tip) [data-testid="stVerticalBlock"],[data-testid="stColumn"]:has(.tip) [data-testid="stElementContainer"],[data-testid="stColumn"]:has(.tip) [data-testid="stMarkdown"],[data-testid="stColumn"]:has(.tip) [data-testid="stMarkdownContainer"]{height:100%}
-.verdict{padding:18px 20px;margin-bottom:16px}
-.todo{padding:12px 16px;line-height:1.5;margin:12px 0 18px}
-.meter{margin:6px 0 18px}
-.chk{align-items:flex-start;padding:12px 14px;gap:12px;line-height:1.45}
-.chk i{margin-top:1px}
-.callout{padding:16px 18px;line-height:1.5}
-.stButton>button,.stDownloadButton>button,.stLinkButton>a,[data-testid="stFormSubmitButton"]>button{min-height:42px;padding:0 16px}
-[data-baseweb="tab-list"]{gap:8px}
-[data-baseweb="tab-panel"]{padding-top:16px}
-@media (max-width:820px){.steps{grid-template-columns:1fr}.tile{padding:22px 20px}}
+/* ===== layout polish: equal cards, centered text, consistent rhythm ===== */
+:root{--radius:14px;--gap:1rem}
+[data-testid="stHorizontalBlock"]{gap:var(--gap)}
+[data-testid="stVerticalBlock"]{gap:var(--gap)}
+[data-testid="stHorizontalBlock"]:has(.panel-mark),[data-testid="stHorizontalBlock"]:has(.tip),[data-testid="stHorizontalBlock"]:has(.stat){align-items:stretch!important}
+[data-testid="stColumn"]:has(.panel-mark){border-radius:var(--radius)}
+.ph{text-align:center}
+/* header strip */
+.hero{text-align:center;border-left:1px solid var(--line);border-top:3px solid var(--cyan);padding:26px 22px}
+.hero p{margin:0 auto}
+.chip{margin:14px 6px 0}
+/* steps: three equal cards */
+.steps{gap:var(--gap);margin:var(--gap) 0 0}
+.step{flex:1 1 0;min-height:56px;display:flex;align-items:center;justify-content:center;text-align:center;border-radius:var(--radius)}
+/* KPI tiles: four equal cards */
+.stat{min-height:118px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;border-radius:var(--radius)}
+.stat span{width:100%}
+/* tip cards: three equal cards */
+.tip{min-height:170px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;border-radius:var(--radius)}
+/* verdict */
+.verdict{border-radius:var(--radius)}.verdict>div:last-child{flex:1;text-align:center}
+.todo{text-align:center;border-left:0;border-top:3px solid}
+.note,[data-testid="stMain"] [data-testid="stCaptionContainer"]{text-align:center}
+/* tabs, buttons, metrics */
+[data-baseweb="tab-list"]{justify-content:center;gap:.5rem}
+.stButton>button,.stDownloadButton>button,.stLinkButton>a,[data-testid="stFormSubmitButton"]>button{min-height:2.75rem;width:100%;display:flex;align-items:center;justify-content:center;text-align:center;border-radius:10px}
+[data-testid="stMetric"]{min-height:104px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;border-radius:var(--radius)}
+[data-testid="stMetric"]>div{width:100%;justify-content:center;display:flex}
+[data-testid="stMetricDelta"]{justify-content:center}
+/* tables and bars */
+.tbl th,.tbl td,.tbl td.n{text-align:center}
+.tbl{border-radius:var(--radius)}
+/* figures: every image in the same-sized card */
+[data-testid="stImage"] img{height:300px;width:100%;object-fit:contain;background:var(--panel2);padding:8px}
+[data-testid="stImageCaption"]{text-align:center;width:100%}
+[data-testid="stExpander"],[data-testid="stAlert"]{border-radius:var(--radius)}
+[data-testid="stFileUploaderDropzoneInstructions"]{justify-content:center;text-align:center}
 </style>
 """
 
 
 def setup(title: str, icon: str = "🛡️") -> None:
     """Must be the first Streamlit call on every page."""
-    st.set_page_config(page_title="TrustScan", page_icon=icon, layout="wide", initial_sidebar_state="expanded")
+    st.set_page_config(page_title=f"{title} · QR Shield", page_icon=icon, layout="wide", initial_sidebar_state="expanded")
     st.markdown(CSS, unsafe_allow_html=True)
 
 
