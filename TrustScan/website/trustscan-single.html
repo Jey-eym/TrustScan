@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>QR Shield – QR Code Scanner &amp; Scam Checker</title>
+<title>TrustScan – QR Code Scanner &amp; Scam Checker</title>
 <meta name="description" content="Scan a QR code and see whether it looks valid or like a scam before you open it.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-/* QR Shield: bento layout stylesheet
+/* TrustScan: bento layout stylesheet
    1. Tokens  2. Base  3. Header  4. Bento grid  5. Tiles  6. Scanner  7. Report  8. History  9. Footer */
 
 /* 1. Tokens */
@@ -144,7 +144,7 @@ dt{color:var(--muted)}dd{margin:0;word-break:break-all}
 <header class="topbar">
   <div class="logo">
     <svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M16 2l11 4v9c0 7-5 12-11 15C10 27 5 22 5 15V6z" fill="var(--brand)"/><path d="M11 12h4v4h-4zM17 12h4v4h-4zM11 18h4v3h-4zM18 18h3v3h-3z" fill="var(--brand-ink)"/></svg>
-    QR Shield
+    TrustScan
   </div>
   <nav aria-label="Main">
     <a href="#report">Report</a><a href="#how">How it works</a><a href="#tips">Safety tips</a>
@@ -186,7 +186,7 @@ dt{color:var(--muted)}dd{margin:0;word-break:break-all}
   <section class="tile t-hero">
     <div class="eyebrow" style="color:inherit;opacity:.8">QR safety checker</div>
     <h1>Check a QR code before you trust it.</h1>
-    <p>QR Shield reads the code and tells you if it looks valid or like a scam, without ever opening the link.</p>
+    <p>TrustScan reads the code and tells you if it looks valid or like a scam, without ever opening the link.</p>
     <div class="badges"><span>Runs in your browser</span><span>Nothing uploaded</span><span>Free to use</span></div>
   </section>
 
@@ -234,14 +234,14 @@ dt{color:var(--muted)}dd{margin:0;word-break:break-all}
 </main>
 
 <footer class="site-footer">
-  <span>QR Shield. Scanning happens in your browser; nothing is uploaded.</span>
+  <span>TrustScan. Scanning happens in your browser; nothing is uploaded.</span>
   <span>Results are an automated estimate, not a guarantee of safety.</span>
 </footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jsQR/1.4.0/jsQR.min.js"></script>
 <script>window.jsQR||document.write('<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"><\/script>')</script>
 <script>
-/* QR Shield: app logic (camera scan, image decode, scam analysis, report rendering) */
+/* TrustScan: app logic (camera scan, image decode, scam analysis, report rendering) */
 (function(){
   var $=function(id){return document.getElementById(id)};
   var video=$('video'),canvas=$('canvas'),ctx=canvas.getContext('2d',{willReadFrequently:true});
@@ -385,7 +385,7 @@ dt{color:var(--muted)}dd{margin:0;word-break:break-all}
          bad:{h:'Likely scam: do not open',p:'Multiple serious red flags were found. Do not enter details or pay.',tag:'Scam',c:'var(--bad)',ic:'<circle cx="12" cy="12" r="9"/><path d="M8 8l8 8M16 8l-8 8"/>'}};
 
   function reportText(r){
-    return ['QR Shield report','Verdict: '+V[r.v].tag+' ('+r.score+'/100)','Content: '+r.raw,'']
+    return ['TrustScan report','Verdict: '+V[r.v].tag+' ('+r.score+'/100)','Content: '+r.raw,'']
       .concat(r.checks.map(function(c){return '['+c.st.toUpperCase()+'] '+c.t+': '+c.d}))
       .concat(['','Scanned: '+new Date().toLocaleString(),'Automated estimate, not a guarantee of safety.']).join('\n')}
   function feedback(){
@@ -408,10 +408,10 @@ dt{color:var(--muted)}dd{margin:0;word-break:break-all}
     $('copy').onclick=function(){var t=r.raw;
       (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){setStatus('Copied to clipboard.')},function(){setStatus('Copy is blocked here. Select the text above to copy it.')})};
     $('dl').onclick=function(){var b=new Blob([reportText(r)],{type:'text/plain'}),a=document.createElement('a');
-      a.href=URL.createObjectURL(b);a.download='qr-shield-report.txt';document.body.appendChild(a);a.click();a.remove();
+      a.href=URL.createObjectURL(b);a.download='trustscan-report.txt';document.body.appendChild(a);a.click();a.remove();
       setTimeout(function(){URL.revokeObjectURL(a.href)},500);setStatus('Report downloaded.')};
     $('share').onclick=function(){var t=reportText(r);
-      if(navigator.share)navigator.share({title:'QR Shield report',text:t}).catch(function(){});
+      if(navigator.share)navigator.share({title:'TrustScan report',text:t}).catch(function(){});
       else if(navigator.clipboard)navigator.clipboard.writeText(t).then(function(){setStatus('Report copied to clipboard.')},function(){setStatus('Sharing is not available here.')});
       else setStatus('Sharing is not available here.')};
     if($('open'))$('open').onclick=function(){

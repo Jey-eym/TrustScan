@@ -12,8 +12,7 @@ state.init()
 scanner, model_error = state.get_scanner()
 ui.sidebar(scanner, model_error)
 ui.hero("How well does the model really work?", "Results from our training notebook, the limits we found, and a live test you can run here.",
-        eyebrow="Model performance", chips=("Random Forest", "16 features", "Synthetic training data"))
-st.write("")
+        eyebrow="Model performance")
 
 if scanner is None:
     st.warning(f"The model is not loaded, so live numbers are unavailable.\n\n`{model_error}`")
@@ -26,7 +25,7 @@ else:
     k[3].metric("AUC", f"{float(m['auc']):.4f}")
     st.caption(f"Held-out test set: {R.DATASET['test']:,} synthetic QR codes (half benign, half malicious), threshold {m['threshold']}.")
 
-t1, t2, t3, t4 = st.tabs([" Results", " Reality check", " Figures", " Live test"])
+t1, t2, t3, t4 = st.tabs(["Results", "Reality check", "Figures", "Live test"])
 
 with t1:
     st.markdown(f"**Data:** {R.DATASET['rows']:,} rows ({R.DATASET['original']:,} original + {R.DATASET['augmented']:,} augmented), split {R.DATASET['train']:,} train / {R.DATASET['test']:,} test with no benign/tampered pair shared across the split.")
@@ -65,10 +64,10 @@ with t3:
 
 with t4:
     st.markdown("Runs 19 bundled QR images (6 normal, 13 malicious) through the whole pipeline: read the image, pick the analyser, score it. Two of the malicious codes are deliberately sneaky.")
-    if st.button("▶ Run the test set", type="primary", disabled=scanner is None):
+    if st.button("Run the test set", type="primary", disabled=scanner is None):
         with st.spinner("Scanning 19 codes…"):
             rows = run_test_set(scanner)
         ok = sum(r["Correct"] for r in rows)
         st.metric("Correct", f"{ok} / {len(rows)}", f"{ok / len(rows):.0%}")
-        ui.table([{**r, "Correct": "✓" if r["Correct"] else "✗ missed"} for r in rows], {"Score": "{}"}, bad_when=lambda r: not r["Correct"])
-        st.caption("Suspicious or Scam counts as flagged. Rows marked ✗ are the cases to discuss in your report.")
+        ui.table([{**r, "Correct": "Yes" if r["Correct"] else "No"} for r in rows], {"Score": "{}"}, bad_when=lambda r: not r["Correct"])
+        st.caption("Suspicious or Scam counts as flagged. Rows marked No are the cases to discuss in your report.")

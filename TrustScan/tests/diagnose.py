@@ -13,7 +13,7 @@ from qrshield.decoder import decode_qr
 from qrshield.payment_model import is_payment_payload, load_scanner
 from qrshield.service import analyze_any
 
-print(f"QR Shield v{__version__} | Python {platform.python_version()} | OpenCV {cv2.__version__} | scikit-learn {sklearn.__version__} | numpy {numpy.__version__}")
+print(f"TrustScan v{__version__} | Python {platform.python_version()} | OpenCV {cv2.__version__} | scikit-learn {sklearn.__version__} | numpy {numpy.__version__}")
 scanner, err = load_scanner()
 print("Model loaded:", scanner is not None, "" if scanner else f"({err})")
 if len(sys.argv) < 2:

@@ -1,4 +1,4 @@
-/* QR Shield: app logic (camera scan, image decode, scam analysis, report rendering) */
+/* TrustScan: app logic (camera scan, image decode, scam analysis, report rendering) */
 (function(){
   var $=function(id){return document.getElementById(id)};
   var video=$('video'),canvas=$('canvas'),ctx=canvas.getContext('2d',{willReadFrequently:true});
@@ -142,7 +142,7 @@
          bad:{h:'Likely scam: do not open',p:'Multiple serious red flags were found. Do not enter details or pay.',tag:'Scam',c:'var(--bad)',ic:'<circle cx="12" cy="12" r="9"/><path d="M8 8l8 8M16 8l-8 8"/>'}};
 
   function reportText(r){
-    return ['QR Shield report','Verdict: '+V[r.v].tag+' ('+r.score+'/100)','Content: '+r.raw,'']
+    return ['TrustScan report','Verdict: '+V[r.v].tag+' ('+r.score+'/100)','Content: '+r.raw,'']
       .concat(r.checks.map(function(c){return '['+c.st.toUpperCase()+'] '+c.t+': '+c.d}))
       .concat(['','Scanned: '+new Date().toLocaleString(),'Automated estimate, not a guarantee of safety.']).join('\n')}
   function feedback(){
@@ -165,10 +165,10 @@
     $('copy').onclick=function(){var t=r.raw;
       (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){setStatus('Copied to clipboard.')},function(){setStatus('Copy is blocked here. Select the text above to copy it.')})};
     $('dl').onclick=function(){var b=new Blob([reportText(r)],{type:'text/plain'}),a=document.createElement('a');
-      a.href=URL.createObjectURL(b);a.download='qr-shield-report.txt';document.body.appendChild(a);a.click();a.remove();
+      a.href=URL.createObjectURL(b);a.download='trustscan-report.txt';document.body.appendChild(a);a.click();a.remove();
       setTimeout(function(){URL.revokeObjectURL(a.href)},500);setStatus('Report downloaded.')};
     $('share').onclick=function(){var t=reportText(r);
-      if(navigator.share)navigator.share({title:'QR Shield report',text:t}).catch(function(){});
+      if(navigator.share)navigator.share({title:'TrustScan report',text:t}).catch(function(){});
       else if(navigator.clipboard)navigator.clipboard.writeText(t).then(function(){setStatus('Report copied to clipboard.')},function(){setStatus('Sharing is not available here.')});
       else setStatus('Sharing is not available here.')};
     if($('open'))$('open').onclick=function(){

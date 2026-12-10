@@ -1,9 +1,7 @@
 import re, time, joblib
 import numpy as np
-try:  # pandas is optional here: some locked-down PCs block its compiled files (see README)
-    import pandas as pd
-except Exception:
-    pd = None
+# pandas is deliberately not imported: on some locked-down PCs its compiled files are blocked, and a failed
+# import leaves a half-loaded module behind that breaks scikit-learn too. The model only needs numpy.
 import warnings
 
 def parse_tlv(s):
@@ -129,10 +127,7 @@ class QRScanner:
                 out["ms"] = round((time.perf_counter() - t0) * 1000, 2)
                 return out
             feats = extract_features(payload)
-            if pd is not None:
-                X = pd.DataFrame([feats])[self.features]
-            else:  # same values, same column order, plain numpy
-                X = np.array([[feats[f] for f in self.features]], dtype=float)
+            X = np.array([[feats[f] for f in self.features]], dtype=float)  # same values and column order as before
         except Exception as e:
             out.update({"status": "unparseable", "verdict": "suspicious", "score": None,
                         "hints": ["payload could not be parsed: " + str(e)[:80]]})

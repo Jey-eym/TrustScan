@@ -3,21 +3,18 @@ from html import escape
 
 import streamlit as st
 
-from qrshield.payment_model import model_summary
 from qrshield.rules import HEADLINES, LABELS, SUMMARIES
 from ui import state
 
 COLORS = {"ok": "#4ade80", "warn": "#fbbf24", "bad": "#ff6b8b"}
-ICONS = {"ok": "✓", "warn": "!", "bad": "✕"}
 DOT = {"pass": ("#4ade80", "✓"), "warn": ("#fbbf24", "!"), "fail": ("#ff6b8b", "×")}
 TODO = {"ok": "Looks fine. Still, only pay or sign in if you expected this code.",
         "warn": "Don’t enter details yet. Confirm the source through the official app or website, then decide.",
         "bad": "Don’t open it, pay, or share any details. Tell the place that displayed the code."}
 
 
-def hero(title: str, text: str, eyebrow: str = "QR safety checker", chips=("No links opened", "Images not stored", "Free to use")) -> None:
-    badges = "".join(f'<span class="chip">{c}</span>' for c in chips)
-    st.markdown(f'<div class="tile hero"><div class="eyebrow" style="color:#fff">{eyebrow}</div><h1>{title}</h1><p>{text}</p>{badges}</div>', unsafe_allow_html=True)
+def hero(title: str, text: str, eyebrow: str = "QR safety checker") -> None:
+    st.markdown(f'<div class="tile hero"><div class="eyebrow" style="color:#fff">{eyebrow}</div><h1>{title}</h1><p>{text}</p></div>', unsafe_allow_html=True)
 
 
 def steps() -> None:
@@ -32,9 +29,9 @@ def stats(c: dict) -> None:
 
 def report(r) -> None:
     col = COLORS[r.verdict]
-    st.markdown(f'<div class="verdict" style="background:{col}14;color:{col};border-color:{col}55"><div class="ic" style="background:{col}">{ICONS[r.verdict]}</div>'
+    st.markdown(f'<div class="verdict" style="background:{col}14;color:{col};border-color:{col}55">'
                 f'<div><h3>{HEADLINES[r.verdict]}</h3><p style="color:inherit">{SUMMARIES[r.verdict]}</p></div></div>'
-                f'<div style="display:flex;justify-content:space-between;font-size:.85rem"><span>Risk score</span><b style="color:{col}">{r.score} / 100</b></div>'
+                f'<div style="display:flex;justify-content:space-between;font-size:.875rem"><span>Risk score</span><b style="color:{col}">{r.score} / 100</b></div>'
                 f'<div class="meter"><div style="width:{max(3, r.score)}%;background:{col};color:{col}"></div></div>'
                 f'<div class="todo" style="border-color:{col}"><b>What to do:</b> {TODO[r.verdict]}</div>', unsafe_allow_html=True)
     st.caption(f"Analysed by: {r.source}")
@@ -53,7 +50,7 @@ def report(r) -> None:
         st.code(r.raw, language=None, wrap_lines=True)
         st.markdown("<dl class='kv'>" + "".join(f"<dt>{escape(k)}</dt><dd>{escape(v)}</dd>" for k, v in r.info.items()) + "</dl>", unsafe_allow_html=True)
     b1, b2 = st.columns(2)
-    b1.download_button("⬇ Download report", r.as_text(), "trustscan-report.txt", width="stretch")
+    b1.download_button("Download report", r.as_text(), "trustscan-report.txt", width="stretch")
     if r.verdict != "bad" and r.raw.lower().startswith(("http://", "https://")):
         b2.link_button("Open link" if r.verdict == "ok" else "Open anyway", r.raw, width="stretch")
     st.markdown('<div class="note">Automated estimate, not a guarantee. Stay alert for requests for money or personal details.</div>', unsafe_allow_html=True)
@@ -69,15 +66,12 @@ def tips() -> None:
 
 def sidebar(scanner, error) -> None:
     with st.sidebar:
-        st.markdown("## 🛡️ TrustScan")
+        st.markdown("## TrustScan")
         st.caption("Check a QR code before you trust it.")
         if scanner is None:
-            st.warning("AI model not loaded. Rule-based checks only.", icon="⚠️")
+            st.warning("AI model not loaded. Rule-based checks only.")
             with st.expander("Details"):
                 st.code(error or "unknown error")
-        else:
-            m = model_summary(scanner)
-            st.success(f"AI model v{m['version']} active", icon="🤖")
         st.divider()
         st.markdown("**Recent scans**")
         hist = st.session_state.get("history", [])
@@ -89,8 +83,7 @@ def sidebar(scanner, error) -> None:
             state.clear()
             st.rerun()
         st.divider()
-        from qrshield import __version__
-        st.caption(f"Images are processed in memory and never stored. App v{__version__}")
+        st.caption("Images are processed in memory and never stored.")
 
 
 def table(rows: list[dict], fmt: dict | None = None, bad_when=None) -> None:

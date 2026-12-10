@@ -1,4 +1,4 @@
-"""Bridge between the team's payment-QR model (models/) and the QR Shield app."""
+"""Bridge between the team's payment-QR model (models/) and the TrustScan app."""
 from __future__ import annotations
 
 from pathlib import Path
