@@ -30,7 +30,7 @@ left, right = st.columns(2, gap="medium")
 with left:
     styles.panel_mark()
     styles.panel_title("1 · Scan a code")
-    t_cam, t_up, t_txt = st.tabs(["Camera", "Upload"])
+    t_cam, t_up = st.tabs(["Camera", "Upload"])
     for tab, kind in ((t_cam, "cam"), (t_up, "up")):
         with tab:
             if kind == "cam":
