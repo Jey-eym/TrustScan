@@ -18,7 +18,7 @@ def hero(title: str, text: str, eyebrow: str = "QR safety checker") -> None:
 
 
 def steps() -> None:
-    st.markdown('<div class="steps"><div class="step"><b>1</b>Scan or paste a code</div><div class="step"><b>2</b>We analyse it, nothing is opened</div><div class="step"><b>3</b>You get a verdict and what to do</div></div>', unsafe_allow_html=True)
+    st.markdown('<div class="steps"><div class="step"><b>1</b>Scan or upload a code</div><div class="step"><b>2</b>We analyse it, nothing is opened</div><div class="step"><b>3</b>You get a verdict and what to do</div></div>', unsafe_allow_html=True)
 
 
 def stats(c: dict) -> None:

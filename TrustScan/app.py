@@ -30,7 +30,7 @@ left, right = st.columns(2, gap="medium")
 with left:
     styles.panel_mark()
     styles.panel_title("1 · Scan a code")
-    t_cam, t_up, t_txt = st.tabs(["Camera", "Upload", "Paste"])
+    t_cam, t_up, t_txt = st.tabs(["Camera", "Upload"])
     for tab, kind in ((t_cam, "cam"), (t_up, "up")):
         with tab:
             if kind == "cam":
@@ -44,16 +44,16 @@ with left:
                     state.submit(scanner, text, hashlib.md5(data).hexdigest())
                 else:
                     st.warning("No QR code found. Use a sharp picture with the whole code in view and some white margin.")
-    with t_txt:
-        with st.form("manual", clear_on_submit=False):
-            value = st.text_input("Link or QR text", placeholder="https://example.com/pay")
-            go = st.form_submit_button("Check", type="primary", width="stretch")
-        if go:
-            if value.strip():
-                ss.last_key = None
-                state.submit(scanner, value, f"manual:{value}:{len(ss.history)}")
-            else:
-                st.info("Enter a link or text to check.")
+    # with t_txt:
+    #     with st.form("manual", clear_on_submit=False):
+    #         value = st.text_input("Link or QR text", placeholder="https://example.com/pay")
+    #         go = st.form_submit_button("Check", type="primary", width="stretch")
+    #     if go:
+    #         if value.strip():
+    #             ss.last_key = None
+    #             state.submit(scanner, value, f"manual:{value}:{len(ss.history)}")
+    #         else:
+    #             st.info("Enter a link or text to check.")
     st.markdown("**No code at hand? Try an example**")
     e1, e2, e3 = st.columns(3)
     for col, label, payload, ok in ((e1, "Normal payment", SAMPLE_OK, scanner), (e2, "Tampered payment", SAMPLE_BAD, scanner), (e3, "Fake PayPal link", SAMPLE_LINK, True)):
@@ -65,7 +65,7 @@ with right:
     styles.panel_mark()
     styles.panel_title("2 · Your report")
     if ss.current is None:
-        st.info("No scan yet. Scan, upload or paste a code, or try an example, and your report appears here.")
+        st.info("No scan yet. Scan or upload a code, or try an example, and your report appears here.")
     else:
         ui.report(ss.current)
 
